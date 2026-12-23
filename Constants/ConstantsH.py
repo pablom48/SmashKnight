@@ -1,6 +1,7 @@
 """created by Pablo Martinez in Dec 2026
 Universidad Carlos III de Madrid
 """
+import os
 import pyxel
 
 # === VENTANA Y RELOJ ===
@@ -15,7 +16,8 @@ ALTO_ARENA = FILAS_ARENA * CASILLA         # 176 px
 ANCHO_VENTANA = ANCHO_ARENA                # 320 px
 ALTO_VENTANA = ALTO_ARENA + ALTO_HUD       # 196 px
 TITULO_VENTANA = "SmashKnight"
-RUTA_ASSETS = "Pyxel/assets.pyxres"
+RUTA_BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RUTA_ASSETS = os.path.join(RUTA_BASE, "Pyxel", "assets.pyxres")
 
 # === TEMPORIZADOR DE PARTIDA ===
 DURACION_PARTIDA_SEG = 180
@@ -24,17 +26,21 @@ DURACION_PARTIDA_FRAMES = DURACION_PARTIDA_SEG * FPS
 # === TIPOS DE CASILLA EN LA ARENA ===
 TILE_VACIO = "."
 TILE_PARED = "#"
+TILE_TECHO = "T"
+TILE_SUELO = "_"
+TILE_PUERTA = "D"
 TILE_PLATAFORMA = "="
+TILES_SOLIDOS = (TILE_PARED, TILE_TECHO, TILE_SUELO, TILE_PUERTA)
 
 # Colisión de plataformas: solo la mitad superior de la casilla
 ALTO_PLATAFORMA = CASILLA // 2             # 8 px
 
 # Grid de la arena: 20 columnas x 11 filas (9 jugables)
-# Filas 0 y 10 son techo y suelo; columnas 0 y 19 son paredes.
-# Plataformas intermedias en fila 7 (a 3 casillas del suelo, fila 10).
-# Plataforma superior en fila 4 (a 6 casillas del suelo, 3 sobre las intermedias).
+# Fila 0 es techo (T), fila 10 es suelo (_), columnas 0 y 19 son paredes (#) con una puerta (D).
+# Plataformas intermedias (=) en fila 7 (a 3 casillas del suelo, fila 10).
+# Plataforma superior (=) en fila 4 (a 6 casillas del suelo, 3 sobre las intermedias).
 GRID_ARENA = [
-    "####################",  # Fila 0: Techo
+    "TTTTTTTTTTTTTTTTTTTT",  # Fila 0: Techo
     "#..................#",  # Fila 1
     "#..................#",  # Fila 2
     "#..................#",  # Fila 3
@@ -43,8 +49,8 @@ GRID_ARENA = [
     "#..................#",  # Fila 6
     "#..====......====..#",  # Fila 7: Dos plataformas intermedias (4 casillas c/u)
     "#..................#",  # Fila 8
-    "#..................#",  # Fila 9
-    "####################",  # Fila 10: Suelo
+    "D..................#",  # Fila 9: Puerta única en la pared izquierda
+    "____________________",  # Fila 10: Suelo
 ]
 
 # === POSICIONES INICIALES (en píxeles relativos a la arena) ===
@@ -167,25 +173,42 @@ HUD_RELOJ_Y = 4
 HUD_FIN_Y_OFFSET = 18
 
 # === SPRITES EN IMAGE 0 (coordenadas u, v en assets.pyxres) ===
-# Cambia None por (u, v) cuando dibujes cada sprite adicional.
 BANCO_SPRITES = 0
+ANGULO_SIN_ROTACION = 0
+ANGULO_CORTE_ARRIBA = 270
+ANGULO_CORTE_ABAJO = 90
 
 SPRITES_KNIGHT = {
     "idle": (0, 0),
     "izq": (16, 0),
     "der": (32, 0),
-    "dash": (0, 32),
+    "dash_der": (0, 32),
+    "dash_izq": (16, 32),
+    "corte_izq": (16, 80),
+    "corte_der": (32, 80),
 }
 
 SPRITES_HORNET = {
     "idle": (0, 16),
     "izq": (16, 16),
     "der": (32, 16),
-    "dash": (32, 16),
+    "dash_izq": (32, 32),
+    "dash_der": (48, 32),
+    "corte_der": (0, 96),
+    "corte_izq": (16, 96),
 }
 
-# Cuando dibujes tiles de escenario, sustituye None por (u, v) en Image 0
+SPRITES_PROYECTILES = {
+    "alma_der": (0, 64),
+    "alma_izq": (16, 64),
+    "aguja_izq": (32, 64),
+    "aguja_der": (48, 64),
+}
+
 SPRITES_ARENA = {
-    TILE_PARED: None,
-    TILE_PLATAFORMA: None,
+    TILE_PLATAFORMA: (0, 48),
+    TILE_SUELO: (16, 48),
+    TILE_PUERTA: (32, 48),
+    TILE_PARED: (48, 48),
+    TILE_TECHO: (0, 80),
 }
