@@ -2,7 +2,6 @@
 Universidad Carlos III de Madrid
 """
 import pyxel
-from Clases.Arena import sprite_disponible
 from Constants.ConstantsH import (
     ALCANCE_SILKSPEAR,
     ALTO_ALMA,
@@ -13,9 +12,6 @@ from Constants.ConstantsH import (
     ANCHO_SILKSPEAR,
     BANCO_SPRITES,
     CASILLA,
-    COLOR_ALMA_EXT,
-    COLOR_ALMA_INT,
-    COLOR_SILK_AGUJA,
     COLOR_SILK_HILO,
     COLOR_TRANSPARENTE,
     DANO_ALMA,
@@ -80,15 +76,9 @@ class DisparoAlma(Proyectil):
     def dibujar(self, offset_y):
         clave = "alma_der" if self.direccion > 0 else "alma_izq"
         u, v = SPRITES_PROYECTILES[clave]
-        if sprite_disponible(u, v):
-            dx = int(self.x + (self.ancho - CASILLA) // 2)
-            dy = int(self.y + (self.alto - CASILLA) // 2) + offset_y
-            pyxel.blt(dx, dy, BANCO_SPRITES, u, v, CASILLA, CASILLA, COLOR_TRANSPARENTE)
-            return
-        x = int(self.x)
-        y = int(self.y) + offset_y
-        pyxel.rect(x, y, self.ancho, self.alto, COLOR_ALMA_EXT)
-        pyxel.rect(x + 2, y + 2, self.ancho - 4, self.alto - 4, COLOR_ALMA_INT)
+        dx = int(self.x + (self.ancho - CASILLA) // 2)
+        dy = int(self.y + (self.alto - CASILLA) // 2) + offset_y
+        pyxel.blt(dx, dy, BANCO_SPRITES, u, v, CASILLA, CASILLA, COLOR_TRANSPARENTE)
 
 
 class Silkspear(Proyectil):
@@ -148,9 +138,5 @@ class Silkspear(Proyectil):
         pyxel.line(origen_x, origen_y, x + self.ancho // 2, centro_y, COLOR_SILK_HILO)
         clave = "aguja_der" if self.direccion > 0 else "aguja_izq"
         u, v = SPRITES_PROYECTILES[clave]
-        if sprite_disponible(u, v):
-            dy = int(self.y + (self.alto - CASILLA) // 2) + offset_y
-            pyxel.blt(x, dy, BANCO_SPRITES, u, v, CASILLA, CASILLA, COLOR_TRANSPARENTE)
-            return
-        pyxel.rect(x, y, self.ancho, self.alto, COLOR_SILK_AGUJA)
-        pyxel.line(x, centro_y, x + self.ancho - 1, centro_y, COLOR_SILK_HILO)
+        dy = int(self.y + (self.alto - CASILLA) // 2) + offset_y
+        pyxel.blt(x, dy, BANCO_SPRITES, u, v, CASILLA, CASILLA, COLOR_TRANSPARENTE)

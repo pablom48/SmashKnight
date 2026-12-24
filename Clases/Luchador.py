@@ -2,7 +2,7 @@
 Universidad Carlos III de Madrid
 """
 import pyxel
-from Clases.Arena import rect_intersecta, sprite_disponible
+from Clases.Arena import rect_intersecta
 from Constants.ConstantsH import (
     ALCANCE_ATAQUE,
     ALTO_LUCHADOR,
@@ -87,13 +87,13 @@ class Luchador:
     def segundos_gadget(self):
         return (self.cooldown_gadget + FPS - 1) // FPS
 
-    def actualizar(self, arena, rival):
+    def actualizar(self, arena, rival, entrada):
         """Actualiza un frame completo del luchador y devuelve un proyectil si lo lanza."""
         self._actualizar_temporizadores()
-        self._procesar_dash()
-        self._procesar_ataque()
-        proyectil = self._procesar_gadget()
-        self._actualizar_fisica(arena, rival)
+        self._procesar_dash(entrada)
+        self._procesar_ataque(entrada)
+        proyectil = self._procesar_gadget(entrada)
+        self._actualizar_fisica(arena, rival, entrada)
         return proyectil
 
     def _actualizar_temporizadores(self):
@@ -108,37 +108,37 @@ class Luchador:
         if self.ataque_frames > 0:
             self.ataque_frames -= 1
 
-    def _procesar_dash(self):
+    def _procesar_dash(self, entrada):
         if self.dash_frames > 0:
             self.dash_frames -= 1
             return
-        if self.cooldown_dash == 0 and pyxel.btnp(self.controles["dash"]):
+        if self.cooldown_dash == 0 and entrada["dash"]:
             self.dash_frames = self.dash_duracion
             self.dash_dir = self.direccion
             self.cooldown_dash = COOLDOWN_DASH_FRAMES
             self.vy = 0.0
             self.saltando = False
 
-    def _procesar_ataque(self):
+    def _procesar_ataque(self, entrada):
         if self.cooldown_ataque > 0 or self.dash_frames > 0:
             return
-        if pyxel.btnp(self.controles["atacar"]):
-            self.ataque_dir = self._direccion_ataque()
+        if entrada["atacar"]:
+            self.ataque_dir = self._direccion_ataque(entrada)
             self.ataque_frames = DURACION_ATAQUE_FRAMES
             self.ataque_impacto = False
             self.cooldown_ataque = COOLDOWN_ATAQUE_FRAMES
 
-    def _direccion_ataque(self):
-        if pyxel.btn(self.controles["arriba"]):
+    def _direccion_ataque(self, entrada):
+        if entrada["arriba"]:
             return "arriba"
-        if pyxel.btn(self.controles["abajo"]):
+        if entrada["abajo"]:
             return "abajo"
         return "der" if self.direccion > 0 else "izq"
 
-    def _procesar_gadget(self):
+    def _procesar_gadget(self, entrada):
         if self.cooldown_gadget > 0 or self.dash_frames > 0:
             return None
-        if pyxel.btnp(self.controles["gadget"]):
+        if entrada["gadget"]:
             self.cooldown_gadget = COOLDOWN_GADGET_FRAMES
             return self.crear_gadget()
         return None
@@ -146,21 +146,21 @@ class Luchador:
     def crear_gadget(self):
         raise NotImplementedError
 
-    def _actualizar_fisica(self, arena, rival):
+    def _actualizar_fisica(self, arena, rival, entrada):
         if self.dash_frames > 0:
             self._mover_horizontal(self.dash_dir * self.dash_vel, arena, rival)
             return
-        self._leer_movimiento_horizontal()
+        self._leer_movimiento_horizontal(entrada)
         self._mover_horizontal(self.vx, arena, rival)
-        self._procesar_salto()
-        self._aplicar_gravedad()
+        self._procesar_salto(entrada)
+        self._aplicar_gravedad(entrada)
         self._mover_vertical(arena)
 
-    def _leer_movimiento_horizontal(self):
+    def _leer_movimiento_horizontal(self, entrada):
         dx = 0
-        if pyxel.btn(self.controles["izq"]):
+        if entrada["izq"]:
             dx -= 1
-        if pyxel.btn(self.controles["der"]):
+        if entrada["der"]:
             dx += 1
         if dx != 0:
             self.direccion = dx
@@ -187,17 +187,17 @@ class Luchador:
         elif dx < 0:
             self.x = bx + bw
 
-    def _procesar_salto(self):
-        if self.en_suelo and pyxel.btnp(self.controles["saltar"]):
+    def _procesar_salto(self, entrada):
+        if self.en_suelo and entrada["saltar_nuevo"]:
             self.vy = self.vel_salto
             self.en_suelo = False
             self.saltando = True
-        elif self.saltando and self.vy < 0 and not pyxel.btn(self.controles["saltar"]):
+        elif self.saltando and self.vy < 0 and not entrada["saltar"]:
             self.vy *= FACTOR_CORTE_SALTO
             self.saltando = False
 
-    def _aplicar_gravedad(self):
-        manteniendo = self.saltando and self.vy < 0 and pyxel.btn(self.controles["saltar"])
+    def _aplicar_gravedad(self, entrada):
+        manteniendo = self.saltando and self.vy < 0 and entrada["saltar"]
         g = GRAVEDAD_SALTO_MANTENIDO if manteniendo else GRAVEDAD
         self.vy = min(self.vy + g, VEL_CAIDA_MAX)
         if self.vy >= 0:
@@ -259,10 +259,7 @@ class Luchador:
 
     def _dibujar_cuerpo(self, x, y):
         u, v = self._coords_sprite_actual()
-        if sprite_disponible(u, v):
-            pyxel.blt(x, y, BANCO_SPRITES, u, v, CASILLA, CASILLA, COLOR_TRANSPARENTE)
-        else:
-            pyxel.rect(x + 2, y, CASILLA - 4, CASILLA, self.color_respaldo)
+        pyxel.blt(x, y, BANCO_SPRITES, u, v, CASILLA, CASILLA, COLOR_TRANSPARENTE)
 
     def _coords_sprite_actual(self):
         if self.dash_frames > 0:
@@ -277,13 +274,9 @@ class Luchador:
             return
         u, v, angulo = self._sprite_ataque()
         x, y, w, h = caja
-        if sprite_disponible(u, v):
-            dx = int(x + (w - CASILLA) // 2)
-            dy = int(y + (h - CASILLA) // 2) + offset_y
-            pyxel.blt(dx, dy, BANCO_SPRITES, u, v, CASILLA, CASILLA, COLOR_TRANSPARENTE, rotate=angulo)
-            return
-        pyxel.rectb(int(x), int(y) + offset_y, int(w), int(h), self.color_corte)
-        pyxel.rect(int(x) + 2, int(y) + offset_y + 2, int(w) - 4, int(h) - 4, self.color_corte)
+        dx = int(x + (w - CASILLA) // 2)
+        dy = int(y + (h - CASILLA) // 2) + offset_y
+        pyxel.blt(dx, dy, BANCO_SPRITES, u, v, CASILLA, CASILLA, COLOR_TRANSPARENTE, rotate=angulo)
 
     def _sprite_ataque(self):
         if self.ataque_dir == "izq":

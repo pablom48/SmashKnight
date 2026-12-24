@@ -19,25 +19,16 @@ from Constants.ConstantsH import (
 )
 
 
-def sprite_disponible(u, v):
-    """Comprueba si la casilla (u, v) del banco de sprites tiene píxeles dibujados."""
-    img = pyxel.images[BANCO_SPRITES]
-    for dy in range(0, CASILLA, 2):
-        for dx in range(0, CASILLA, 2):
-            if img.pget(u + dx, v + dy) != COLOR_TRANSPARENTE:
-                return True
-    return False
-
 
 def rect_intersecta(a, b):
-    """Comprueba si dos rectángulos (x, y, w, h) se solapan."""
+    #comprueba si dos rectangulos se solapan
     ax, ay, aw, ah = a
     bx, by, bw, bh = b
     return ax < bx + bw and ax + aw > bx and ay < by + bh and ay + ah > by
 
 
 class Arena:
-    """Gestiona el grid de la arena, sus colisiones y su dibujado."""
+    #creamos el grid de la arena y sus colisiones
 
     def __init__(self):
         self.__grid = GRID_ARENA
@@ -85,7 +76,7 @@ class Arena:
     def _dibujar_tile(self, x, y, tile):
         """Dibuja un tile usando su sprite si tiene contenido, o un bloque de respaldo."""
         coords = SPRITES_ARENA.get(tile)
-        if coords is not None and sprite_disponible(coords[0], coords[1]):
+        if coords is not None:
             pyxel.blt(x, y, BANCO_SPRITES, coords[0], coords[1], CASILLA, CASILLA, COLOR_TRANSPARENTE)
             return
         self._dibujar_respaldo(x, y, tile)
