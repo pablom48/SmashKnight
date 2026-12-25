@@ -2,6 +2,8 @@
 SmashKnight is a combat mini game asymmetric inspired in Hollow Knight characters. Made in python and with the graphics 
 detached from the game engine itself, and in a Gymnasium environment to compare RL algorithms (PPO, DQN, A2C) and train them first 
 with a simple homemade bot (Stupibot) and then through Self-play
+<img width="640" height="392" alt="pyxel-20261225-202421" src="https://github.com/user-attachments/assets/05b05545-6c03-45f7-b3d9-945f0c35eb86" />
+
 
 ## Asymmetric Fighters
 Max HP :       300     300
