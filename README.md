@@ -29,3 +29,28 @@ A2C Knight got stuck after finding that he got better results hiding Than dying,
 PPO hornet was similar to PPO knight but got a lesser result, so it pointed out a clear misbalance in the combat which I fixed by buffing her and nerfing the knight 
 
 ## Experiment 2: Opponent Overitting, Reward Hacking and Self-Play
+<img width="1950" height="750" alt="image" src="https://github.com/user-attachments/assets/11836c9d-f8b8-420c-ade5-68d445a11601" />
+When training the PPOs with the Heuristic Bot I realized that they were overfited for such a simple bot, so in this second experiment I put the PPO to fight itself. 
+In the first attempt Knight figured that it could shoot the SoulShot (which originally had infinite range) and win 100% of the time because of timeout. I had to limit its range to 6 squares (96 pixels) which was still longer than Hornet's shot, but not broken. I also raised hornet's damage from 10 to 15, and started to punish timeouts (as well as reducing training times to 45 seconds)
+This allowed for a real coevolution where they got faster and way better (as shown in the grafic). Now they are very capable of fighting humans and most of the time they win against me. 
+
+## Quick Start
+
+```bash
+pip install -r requirements.txt
+
+# Play (Human vs Human, Human vs AI, or AI vs AI)
+python main.py
+
+# Run unit tests
+pytest
+
+# Train against heuristic baseline
+python RL/train.py --algo ppo --rol 1 --steps 300000 --eval-freq 25000
+
+# Train alternating Self-Play (Knight vs Hornet)
+python RL/self_play.py --rondas 6 --steps-ronda 100000
+
+# Regenerate plots
+python RL/plot_result.py
+```
