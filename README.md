@@ -22,3 +22,10 @@ RL/train.py, RL/self_play.py, RL/agente.py, RL/plot_result.py: Training, alterna
 tests/test_combate.py: Automated pytest unit tests for combat mechanics.
 
 ## Experiment 1: PPO vs. DQN vs. A2C against a Heuristic Baseline
+<img width="1950" height="750" alt="image" src="https://github.com/user-attachments/assets/0e789c9a-faa3-4176-9ee1-e46015315f9c" />
+PPO knight took a longer time to take off but was ultimately the one who got the better results, 100% win-rate and even fast KOs
+DQN Knight took off really fast with a 60% win rate at 50000 steps, but less stable, and didn't reached 100%
+A2C Knight got stuck after finding that he got better results hiding Than dying, so it learned to flight
+PPO hornet was similar to PPO knight but got a lesser result, so it pointed out a clear misbalance in the combat which I fixed by buffing her and nerfing the knight 
+
+## Experiment 2: Opponent Overitting, Reward Hacking and Self-Play
