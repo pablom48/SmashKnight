@@ -3,6 +3,7 @@ Universidad Carlos III de Madrid
 """
 import pyxel
 from Constants.ConstantsH import (
+    ALCANCE_ALMA,
     ALCANCE_SILKSPEAR,
     ALTO_ALMA,
     ALTO_LUCHADOR,
@@ -57,7 +58,7 @@ class Proyectil:
 
 
 class DisparoAlma(Proyectil):
-    """Disparo de alma del Caballero: alcance infinito, más lento y grueso."""
+    """Disparo de alma del Caballero: alcance de 6 casillas, más lento y grueso."""
 
     def __init__(self, dueno):
         x = dueno.x + (ANCHO_LUCHADOR if dueno.direccion > 0 else -ANCHO_ALMA)
@@ -72,6 +73,14 @@ class DisparoAlma(Proyectil):
             velocidad=VEL_ALMA,
             dano=DANO_ALMA,
         )
+        self._distancia = 0.0
+
+    def actualizar(self, arena):
+        """Avanza hasta alcanzar ALCANCE_ALMA o chocar con la arena."""
+        self.x += self.direccion * self.velocidad
+        self._distancia += self.velocidad
+        if self._distancia >= ALCANCE_ALMA or arena.hay_colision(self.hitbox):
+            self.activo = False
 
     def dibujar(self, offset_y):
         clave = "alma_der" if self.direccion > 0 else "alma_izq"

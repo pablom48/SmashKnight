@@ -5,6 +5,7 @@ import pyxel
 from Clases.Entrada import entrada_desde_teclado
 from Clases.MotorCombate import MotorCombate
 from Clases.StupiBot import StupiBot
+from RL.agente import AgenteRL, modelos_disponibles
 from Constants.ConstantsH import (
     ALTO_HUD,
     ALTO_VENTANA,
@@ -32,7 +33,13 @@ from Constants.ConstantsH import (
     VIDA_MAX,
 )
 
-OPCIONES_CONTROL = ("HUMANO", "STUPIBOT")
+
+def _construir_opciones(rol: int):
+    """Devuelve las opciones de control disponibles para Knight (1) o Hornet (2)."""
+    opciones = [("HUMANO", "humano", None), ("STUPIBOT", "stupibot", None)]
+    for etiqueta, algo, ruta in modelos_disponibles(rol):
+        opciones.append((etiqueta, algo, ruta))
+    return opciones
 
 
 class Juego:
@@ -43,16 +50,26 @@ class Juego:
         pyxel.load(RUTA_ASSETS)
         self.motor = MotorCombate()
         self.estado = "menu"
-        self.opcion_knight = 0  # 0: HUMANO, 1: STUPIBOT
-        self.opcion_hornet = 1  # 0: HUMANO, 1: STUPIBOT
-        self.bot_knight = None
-        self.bot_hornet = None
+        self.opciones_knight = _construir_opciones(1)
+        self.opciones_hornet = _construir_opciones(2)
+        self.idx_knight = 0  # Por defecto: HUMANO
+        self.idx_hornet = 1  # Por defecto: STUPIBOT
+        self.controlador_knight = None
+        self.controlador_hornet = None
         pyxel.run(self.update, self.draw)
+
+    def _crear_controlador(self, rol: int, opcion):
+        _, tipo, ruta = opcion
+        if tipo == "humano":
+            return None
+        if tipo == "stupibot":
+            return StupiBot(rol)
+        return AgenteRL(rol=rol, algoritmo=tipo, ruta_modelo=ruta)
 
     def _iniciar_combate(self):
         self.motor.reset()
-        self.bot_knight = StupiBot(1) if self.opcion_knight == 1 else None
-        self.bot_hornet = StupiBot(2) if self.opcion_hornet == 1 else None
+        self.controlador_knight = self._crear_controlador(1, self.opciones_knight[self.idx_knight])
+        self.controlador_hornet = self._crear_controlador(2, self.opciones_hornet[self.idx_hornet])
         self.estado = "jugando"
 
     def update(self):
@@ -60,34 +77,41 @@ class Juego:
         if self.estado == "menu":
             self._actualizar_menu()
             return
+        if pyxel.btnp(pyxel.KEY_M):
+            self.estado = "menu"
+            return
         if self.motor.ganador is not None:
             self._comprobar_fin()
             return
         entrada_k = (
-            self.bot_knight.decidir(self.motor)
-            if self.bot_knight is not None
+            self.controlador_knight.decidir(self.motor)
+            if self.controlador_knight is not None
             else entrada_desde_teclado(self.motor.knight.controles)
         )
         entrada_h = (
-            self.bot_hornet.decidir(self.motor)
-            if self.bot_hornet is not None
+            self.controlador_hornet.decidir(self.motor)
+            if self.controlador_hornet is not None
             else entrada_desde_teclado(self.motor.hornet.controles)
         )
         self.motor.step(entrada_k, entrada_h)
 
     def _actualizar_menu(self):
-        if pyxel.btnp(pyxel.KEY_A) or pyxel.btnp(pyxel.KEY_D):
-            self.opcion_knight = 1 - self.opcion_knight
-        if pyxel.btnp(pyxel.KEY_LEFT) or pyxel.btnp(pyxel.KEY_RIGHT):
-            self.opcion_hornet = 1 - self.opcion_hornet
+        if pyxel.btnp(pyxel.KEY_A):
+            self.idx_knight = (self.idx_knight - 1) % len(self.opciones_knight)
+        elif pyxel.btnp(pyxel.KEY_D):
+            self.idx_knight = (self.idx_knight + 1) % len(self.opciones_knight)
+
+        if pyxel.btnp(pyxel.KEY_LEFT):
+            self.idx_hornet = (self.idx_hornet - 1) % len(self.opciones_hornet)
+        elif pyxel.btnp(pyxel.KEY_RIGHT):
+            self.idx_hornet = (self.idx_hornet + 1) % len(self.opciones_hornet)
+
         if pyxel.btnp(pyxel.KEY_RETURN) or pyxel.btnp(pyxel.KEY_SPACE):
             self._iniciar_combate()
 
     def _comprobar_fin(self):
         if pyxel.btnp(TECLA_REINICIAR):
             self._iniciar_combate()
-        elif pyxel.btnp(pyxel.KEY_M):
-            self.estado = "menu"
 
     def draw(self):
         """Dibuja el menú de selección o el combate completo."""
@@ -110,7 +134,7 @@ class Juego:
             x=24, y=64, ancho=124, alto=68,
             titulo="KNIGHT",
             color_borde=COLOR_VIDA_KNIGHT,
-            modo=OPCIONES_CONTROL[self.opcion_knight],
+            modo=self.opciones_knight[self.idx_knight][0],
             teclas="A / D PARA CAMBIAR",
         )
         # Panel Hornet (derecha)
@@ -118,17 +142,18 @@ class Juego:
             x=172, y=64, ancho=124, alto=68,
             titulo="HORNET",
             color_borde=COLOR_VIDA_HORNET,
-            modo=OPCIONES_CONTROL[self.opcion_hornet],
+            modo=self.opciones_hornet[self.idx_hornet][0],
             teclas="IZQ / DER PARA CAMBIAR",
         )
 
         self._dibujar_texto_centrado("PULSA ENTER PARA COMENZAR", 156)
+        self._dibujar_texto_centrado("(M EN COMBATE PARA VOLVER AL MENU)", 170)
 
     def _dibujar_panel_seleccion(self, x, y, ancho, alto, titulo, color_borde, modo, teclas):
         pyxel.rect(x, y, ancho, alto, COLOR_HUD_FONDO)
         pyxel.rectb(x, y, ancho, alto, color_borde)
         self._dibujar_texto_en_caja(titulo, x, ancho, y + 10, color_borde)
-        color_modo = COLOR_COOLDOWN_LISTO if modo == "STUPIBOT" else COLOR_TEXTO
+        color_modo = COLOR_TEXTO if modo == "HUMANO" else COLOR_COOLDOWN_LISTO
         self._dibujar_texto_en_caja(f"< {modo} >", x, ancho, y + 30, color_modo)
         self._dibujar_texto_en_caja(teclas, x, ancho, y + 50, COLOR_BORDE)
 

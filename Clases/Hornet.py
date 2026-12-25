@@ -7,6 +7,7 @@ from Constants.ConstantsH import (
     COLOR_CORTE_HORNET,
     COLOR_VIDA_HORNET,
     CONTROLES_HORNET,
+    DANO_ESPADA_HORNET,
     DASH_FRAMES_HORNET,
     DASH_INMUNE_HORNET,
     DASH_VEL_HORNET,
@@ -35,6 +36,7 @@ class Hornet(Luchador):
             color_corte=COLOR_CORTE_HORNET,
             color_respaldo=COLOR_VIDA_HORNET,
         )
+        self.dano_espada = DANO_ESPADA_HORNET
 
     def crear_gadget(self):
         return Silkspear(self)

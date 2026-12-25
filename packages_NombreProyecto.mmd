@@ -1,0 +1,34 @@
+classDiagram
+  class Arena {
+  }
+  class Entrada {
+  }
+  class Hornet {
+  }
+  class Juego {
+  }
+  class Knight {
+  }
+  class Luchador {
+  }
+  class MotorCombate {
+  }
+  class Proyectil {
+  }
+  class StupiBot {
+  }
+  class main {
+  }
+  Hornet --> Luchador
+  Hornet --> Proyectil
+  Juego --> Entrada
+  Juego --> MotorCombate
+  Juego --> StupiBot
+  Knight --> Luchador
+  Knight --> Proyectil
+  Luchador --> Arena
+  MotorCombate --> Arena
+  MotorCombate --> Hornet
+  MotorCombate --> Knight
+  StupiBot --> Entrada
+  main --> Juego

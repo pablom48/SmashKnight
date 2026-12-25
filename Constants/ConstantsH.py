@@ -98,10 +98,12 @@ DASH_INMUNE_KNIGHT = True
 # Gadget Caballero: Disparo de Alma
 DANO_ALMA = 20
 VEL_ALMA = 5.0
+ALCANCE_ALMA = 6 * CASILLA                 # 96 px
 ANCHO_ALMA = 14
 ALTO_ALMA = 10
 
 # === ESTADÍSTICAS DE HORNET ===
+DANO_ESPADA_HORNET = DANO_ESPADA + 5       # 15 de daño cuerpo a cuerpo
 VEL_HORNET = 3.6
 VEL_SALTO_HORNET = -8.0                    # Altura máx 60.0 px (un pelín más que el Caballero)
 DASH_DISTANCIA_HORNET = 2 * CASILLA        # 32 px

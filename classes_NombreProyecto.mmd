@@ -1,0 +1,197 @@
+classDiagram
+  class Arena {
+    \_\_colisiones : list
+    \_\_grid : list
+    colisiones
+    \_\_init\_\_()
+    _caja_de_tile(col, fila, tile)
+    _construir_colisiones()
+    _dibujar_respaldo(x, y, tile)
+    _dibujar_tile(x, y, tile)
+    colisiones_con(rect)
+    dibujar(offset_y)
+    hay_colision(rect)
+  }
+  class DisparoAlma {
+    _distancia : float
+    activo : bool
+    x
+    \_\_init\_\_(dueno)
+    actualizar(arena)
+    dibujar(offset_y)
+  }
+  class Hornet {
+    dano_espada : int
+    \_\_init\_\_()
+    crear_gadget()
+  }
+  class Juego {
+    controlador_hornet : AgenteRL, NoneType
+    controlador_knight : AgenteRL, NoneType
+    estado : str
+    idx_hornet : int
+    idx_knight : int
+    motor
+    opciones_hornet : list
+    opciones_knight : list
+    \_\_init\_\_()
+    _actualizar_menu()
+    _comprobar_fin()
+    _crear_controlador(rol: int, opcion)
+    _dibujar_barra_vida(x, vida, color, alinear_derecha)
+    _dibujar_cooldowns_gadget()
+    _dibujar_entidades()
+    _dibujar_hud()
+    _dibujar_mensaje_fin()
+    _dibujar_menu()
+    _dibujar_panel_seleccion(x, y, ancho, alto, titulo, color_borde, modo, teclas)
+    _dibujar_reloj_central()
+    _dibujar_texto_centrado(texto, y)
+    _dibujar_texto_en_caja(texto, x_caja, ancho_caja, y, color)
+    _iniciar_combate()
+    _texto_gadget(etiqueta, segundos)
+    draw()
+    update()
+  }
+  class Knight {
+    x : float
+    y : float
+    \_\_init\_\_()
+    crear_gadget()
+  }
+  class Luchador {
+    ataque_dir : str
+    ataque_frames : int
+    ataque_impacto : bool
+    color_corte
+    color_respaldo
+    controles
+    cooldown_ataque : int
+    cooldown_dash : int
+    cooldown_gadget : int
+    dano_espada : int
+    dash_dir : int
+    dash_duracion
+    dash_frames : int
+    dash_inmune
+    dash_vel
+    direccion : int
+    empuje_x : float
+    en_suelo : bool
+    es_invulnerable
+    esta_vivo
+    frames_invuln : int
+    hitbox
+    nombre
+    saltando : bool
+    segundos_gadget
+    sprites
+    vel_salto
+    velocidad
+    vida : int
+    vx : float
+    vy : float
+    x : float
+    y : float
+    \_\_init\_\_(nombre, pos_inicial, direccion, controles, sprites, velocidad, vel_salto, dash_vel, dash_frames, dash_inmune, color_corte, color_respaldo)
+    _actualizar_fisica(arena, rival, entrada)
+    _actualizar_temporizadores()
+    _aplicar_gravedad(entrada)
+    _calcular_caja_ataque()
+    _coords_sprite_actual()
+    _debe_bloquear_con_rival()
+    _dibujar_ataque(offset_y)
+    _dibujar_cuerpo(x, y)
+    _direccion_ataque(entrada)
+    _leer_movimiento_horizontal(entrada)
+    _mover_horizontal(dx, arena, rival)
+    _mover_vertical(arena)
+    _procesar_ataque(entrada)
+    _procesar_dash(entrada)
+    _procesar_gadget(entrada)
+    _procesar_salto(entrada)
+    _resolver_colision_x(dx, bx, bw)
+    _sprite_ataque()
+    actualizar(arena, rival, entrada)
+    aplicar_pogo()
+    crear_gadget()*
+    dibujar(offset_y)
+    hitbox_ataque()
+    recibir_dano(cantidad, direccion_golpe)
+  }
+  class MotorCombate {
+    arena
+    ganador : NoneType, str
+    hornet
+    knight
+    proyectiles : list
+    tiempo_restante : int
+    \_\_init\_\_()
+    _actualizar_luchadores(entrada_knight, entrada_hornet)
+    _actualizar_proyectiles()
+    _actualizar_tiempo()
+    _comprobar_fin_combate()
+    _ganador_por_tiempo()
+    _resolver_ataque_melee(atacante, defensor)
+    _resolver_combate()
+    _resolver_impactos_proyectiles()
+    _resumen_frame(dano_a_knight, dano_a_hornet)
+    reset()
+    step(entrada_knight, entrada_hornet)
+  }
+  class Proyectil {
+    activo : bool
+    alto
+    ancho
+    dano
+    direccion
+    dueno
+    hitbox
+    velocidad
+    x : float
+    y : float
+    ya_impacto : bool
+    \_\_init\_\_(dueno, x, y, ancho, alto, direccion, velocidad, dano)
+    actualizar(arena)
+    al_impactar()
+    dibujar(offset_y)*
+  }
+  class Silkspear {
+    _distancia : float
+    _volviendo : bool
+    activo : bool
+    x
+    y
+    ya_impacto : bool
+    \_\_init\_\_(dueno)
+    _avanzar(arena)
+    _recoger()
+    actualizar(arena)
+    al_impactar()
+    dibujar(offset_y)
+  }
+  class StupiBot {
+    _mantener_salto : bool
+    rol : int
+    \_\_init\_\_(rol: int)
+    _atacar(yo, rival, entrada)
+    _esquivar_proyectil(yo, proy_rivales, entrada)
+    _iniciar_salto(entrada)
+    _leer_estado(motor)
+    _modo_ultimo_minuto(yo, rival, entrada)
+    _mover_hacia(yo, objetivo_x, entrada)
+    _mover_por_distancia(yo, rival, entrada)
+    _perseguir_rival(yo, rival, entrada, margen)
+    _subir_piso_arriba(yo, entrada, objetivo_y)
+    decidir(motor)
+  }
+  Hornet --|> Luchador
+  Knight --|> Luchador
+  DisparoAlma --|> Proyectil
+  Silkspear --|> Proyectil
+  Arena --* MotorCombate : arena
+  Hornet --* MotorCombate : hornet
+  Knight --* MotorCombate : knight
+  MotorCombate --* Juego : motor
+  StupiBot --* Juego : controlador_knight
+  StupiBot --* Juego : controlador_hornet

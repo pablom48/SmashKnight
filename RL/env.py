@@ -21,17 +21,25 @@ from Constants.ConstantsH import (
     VIDA_MAX,)
 #we create the class env to pass down the data to the AI which is going to play
 class SmashKnightEnv(gym.Env):
-    def __init__(self, rol=1, frame_skip=3):
+    def __init__(self, rol=1, frame_skip=3, oponente_factory=None, inicio_aleatorio=False, max_frames=None):
         super().__init__()
         #we differentiate whether he is Knight = 1 or Hornet = 2
         self.rol = rol
         self.frame_skip = frame_skip
+        self.oponente_factory = oponente_factory
+        self.inicio_aleatorio = inicio_aleatorio
+        self.max_frames = max_frames if max_frames is not None else DURACION_PARTIDA_FRAMES
         self.motor = MotorCombate()
-        self.oponente = StupiBot(2 if rol == 1 else 1)
+        self.oponente = self._crear_oponente()
         #and give the action and observation space to gymnasium
         self.action_space = spaces.Discrete(11)
         self.observation_space = spaces.Box(low=-1.0, high=1.0,
                                             shape=(24,), dtype=np.float32)
+
+    def _crear_oponente(self):
+        if self.oponente_factory is not None:
+            return self.oponente_factory()
+        return StupiBot(2 if self.rol == 1 else 1)
 
     #here we are turning the data into numbers that go from 0 to 1 in order to facilitate the AIs work
     def _obtener_obs(self):
@@ -118,12 +126,26 @@ class SmashKnightEnv(gym.Env):
         super().reset(seed=seed)
         #we reset everything
         self.motor.reset()
-        #we also reset the bot
-        self.oponente = StupiBot(2 if self.rol == 1 else 1)
+        self.motor.tiempo_restante = self.max_frames
+        # Posiciones iniciales variadas en entrenamiento para evitar memorizar una apertura
+        if self.inicio_aleatorio:
+            self.motor.knight.x = float(self.np_random.integers(24, 140))
+            self.motor.hornet.x = float(self.np_random.integers(164, 280))
+            if self.np_random.random() < 0.35:
+                self.motor.knight.x = float(self.np_random.integers(52, 96))
+                self.motor.knight.y = 96.0
+            if self.np_random.random() < 0.35:
+                self.motor.hornet.x = float(self.np_random.integers(212, 256))
+                self.motor.hornet.y = 96.0
+        #we also reset the opponent
+        self.oponente = self._crear_oponente()
         return self._obtener_obs(), {}
 
     def step(self, action):
         yo = self.motor.knight if self.rol == 1 else self.motor.hornet
+        rival = self.motor.hornet if self.rol == 1 else self.motor.knight
+        dist_antes = abs(rival.x - yo.x) + abs(rival.y - yo.y)
+
         dano_hecho = 0
         dano_recibido = 0
         resumen = {"terminado": False, "ganador": None}
@@ -144,16 +166,30 @@ class SmashKnightEnv(gym.Env):
             if resumen["terminado"]:
                 break
 
-        reward = 0.1 * dano_hecho - 0.1 * dano_recibido - 0.002
-        if resumen["terminado"] and resumen["ganador"] is not None:
-            mi_nombre = "KNIGHT" if self.rol == 1 else "HORNET"
-            if mi_nombre in resumen["ganador"]:
-                reward += 10.0
-            elif "EMPATE" not in resumen["ganador"]:
-                reward -= 10.0
+        dist_despues = abs(rival.x - yo.x) + abs(rival.y - yo.y)
+        # Incentivo suave por acercarse cuando están lejos (evita huidas pasivas)
+        shaping_dist = 0.02 * (dist_antes - dist_despues) / 16.0 if dist_antes > 28 else 0.0
+
+        # Premiar más atacar (+0.25) que evitar daño (-0.10) para fomentar combates activos
+        reward = 0.25 * dano_hecho - 0.10 * dano_recibido + shaping_dist - 0.005
 
         terminated = (not self.motor.knight.esta_vivo) or (not self.motor.hornet.esta_vivo)
         truncated = resumen["terminado"] and not terminated
+
+        if terminated and resumen["ganador"] is not None:
+            mi_nombre = "KNIGHT" if self.rol == 1 else "HORNET"
+            if mi_nombre in resumen["ganador"]:
+                # Solo se premia ganar por KO real (+ bonus por acabar rápido)
+                bonus_velocidad = 10.0 * (self.motor.tiempo_restante / self.max_frames)
+                reward += 15.0 + bonus_velocidad
+            elif "EMPATE" in resumen["ganador"]:
+                reward -= 5.0
+            else:
+                reward -= 15.0
+        elif truncated:
+            # Si se acaba el tiempo sin KO, AMBOS pierden (prohibido campear por tiempo)
+            reward -= 10.0
+
         info = {"ganador": resumen["ganador"]}
 
         return self._obtener_obs(), float(reward), terminated, truncated, info
