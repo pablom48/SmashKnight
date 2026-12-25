@@ -7,6 +7,7 @@ with a simple homemade bot (Stupibot) and then through Self-play
 
 ## Asymmetric Fighters
 | Stat / Ability | The Knight | Hornet |
+| :--- | :--- | :--- |
 | Max HP | 300 | 300 |
 | Melee Damage | 10 | 15 |
 | Move Speed | 3.0  | 3.6 |
