@@ -21,7 +21,7 @@ with a simple homemade bot (Stupibot) and then through Self-play
 - `Clases/Juego.py`: Pyxel visual interface with menu selector (Human, StupiBot, PPO, DQN, A2C, PPO Self-Play).<br>
 - `RL/env.py`: Custom `Gymnasium` environment (Discrete(11) actions, 24-dim normalized observation vector, frame_skip=3).<br>
 - `RL/train.py`, RL/self_play.py, RL/agente.py, RL/plot_result.py: Training, alternating league self-play, inference wrapper, and Matplotlib plotting.<br>
-`tests/test_combate.py`: Automated pytest unit tests for combat mechanics.<br>
+- `tests/test_combate.py`: Automated pytest unit tests for combat mechanics.<br>
 
 ## Experiment 1: PPO vs. DQN vs. A2C against a Heuristic Baseline
 <img width="1950" height="750" alt="image" src="https://github.com/user-attachments/assets/0e789c9a-faa3-4176-9ee1-e46015315f9c" />
