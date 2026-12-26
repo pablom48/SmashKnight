@@ -15,14 +15,13 @@ with a simple homemade bot (Stupibot) and then through Self-play
 | Dash | 40 px, invulnerable, phases through rival | 32 px, solid (blocked by rival) |
 
 ## Architecture
-
-'Clases/MotorCombate.py: Pure-Python headless combat engine (reset(), step()), decoupled from rendering for fast RL training (~3,000 steps/sec on CPU).'
-Clases/Luchador.py, Knight.py, Hornet.py, Proyectil.py, Arena.py: Physics (variable jump, pogo, knockback, i-frames), hitboxes, and asymmetric abilities.
-Clases/StupiBot.py: Rule-based baseline opponent made for reference (platform climbing, projectile dodging, spacing).
-Clases/Juego.py: Pyxel visual interface with menu selector (Human, StupiBot, PPO, DQN, A2C, PPO Self-Play).
-RL/env.py: Custom `Gymnasium` environment (Discrete(11) actions, 24-dim normalized observation vector, frame_skip=3).
-RL/train.py, RL/self_play.py, RL/agente.py, RL/plot_result.py: Training, alternating league self-play, inference wrapper, and Matplotlib plotting.
-tests/test_combate.py: Automated pytest unit tests for combat mechanics.
+- `Clases/MotorCombate.py`: Pure-Python headless combat engine (`reset()`, `step()`), decoupled from rendering for fast RL training (~3,000 steps/sec on CPU).<br>
+- `Clases/Luchador.py`, `Knight.py`, `Hornet.py`, `Proyectil.py`, `Arena.py`: Physics (variable jump, pogo, knockback, i-frames), hitboxes, and asymmetric abilities.<br>
+- `Clases/StupiBot.py`: Rule-based baseline opponent made for reference (platform climbing, projectile dodging, spacing).<br>
+- `Clases/Juego.py`: Pyxel visual interface with menu selector (Human, StupiBot, PPO, DQN, A2C, PPO Self-Play).<br>
+- `RL/env.py`: Custom `Gymnasium` environment (Discrete(11) actions, 24-dim normalized observation vector, frame_skip=3).<br>
+- `RL/train.py`, RL/self_play.py, RL/agente.py, RL/plot_result.py: Training, alternating league self-play, inference wrapper, and Matplotlib plotting.<br>
+`tests/test_combate.py`: Automated pytest unit tests for combat mechanics.<br>
 
 ## Experiment 1: PPO vs. DQN vs. A2C against a Heuristic Baseline
 <img width="1950" height="750" alt="image" src="https://github.com/user-attachments/assets/0e789c9a-faa3-4176-9ee1-e46015315f9c" />
@@ -57,3 +56,6 @@ python RL/self_play.py --rondas 6 --steps-ronda 100000
 # Regenerate plots
 python RL/plot_result.py
 ```
+
+## Development note
+Game design, sprites, heuristic bot rules, RL, rewards shaping, experiments and character balancing were all designed and implemented mostly by me. AI coding agents were used as a development assistant to accelerate implementation and unit testing. 
