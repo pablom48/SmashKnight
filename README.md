@@ -16,7 +16,7 @@ with a simple homemade bot (Stupibot) and then through Self-play
 
 ## Architecture
 
-Clases/MotorCombate.py: Pure-Python headless combat engine (reset(), step()), decoupled from rendering for fast RL training (~3,000 steps/sec on CPU).
+'Clases/MotorCombate.py: Pure-Python headless combat engine (reset(), step()), decoupled from rendering for fast RL training (~3,000 steps/sec on CPU).'
 Clases/Luchador.py, Knight.py, Hornet.py, Proyectil.py, Arena.py: Physics (variable jump, pogo, knockback, i-frames), hitboxes, and asymmetric abilities.
 Clases/StupiBot.py: Rule-based baseline opponent made for reference (platform climbing, projectile dodging, spacing).
 Clases/Juego.py: Pyxel visual interface with menu selector (Human, StupiBot, PPO, DQN, A2C, PPO Self-Play).
